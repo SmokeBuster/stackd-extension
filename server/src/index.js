@@ -27,6 +27,29 @@ const BENEFIT_CATEGORIES = [
   'Local Deals',
 ];
 
+const TOP_UNIVERSITIES = [
+  'USC',
+  'UCLA',
+  'Harvard',
+  'MIT',
+  'Stanford',
+  'NYU',
+  'University of Michigan',
+  'UC Berkeley',
+  'Columbia',
+  'Cornell',
+  'Yale',
+  'Princeton',
+  'Duke',
+  'Northwestern',
+  'Georgetown',
+  'Boston University',
+  'University of Texas Austin',
+  'University of Illinois',
+  'Purdue',
+  'Penn State',
+];
+
 // ── CORS ─────────────────────────────────────────────────────────────────────
 app.use(cors({
   origin: (origin, callback) => {
@@ -172,6 +195,23 @@ Focus on real, actionable benefits students can claim today. Return ONLY the JSO
   });
 
   return validPerks;
+}
+
+// ── Seed top universities on first startup ────────────────────────────────────
+async function seedUniversityBenefits() {
+  if (!process.env.ANTHROPIC_API_KEY) return;
+  console.log('[seed] Checking top 20 universities for missing benefits...');
+  for (const university of TOP_UNIVERSITIES) {
+    try {
+      const count = await prisma.universityBenefit.count({ where: { university } });
+      if (count === 0) {
+        console.log(`[seed] Discovering benefits for ${university}...`);
+        await discoverUniversityPerks(university, false);
+        await new Promise(r => setTimeout(r, 2000));
+      }
+    } catch (_) {}
+  }
+  console.log('[seed] University benefits seeding complete.');
 }
 
 // ── Scheduled 7-day refresh ───────────────────────────────────────────────────
@@ -731,7 +771,8 @@ const PORT = process.env.PORT || 3001;
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`Stackd API running on port ${PORT}`);
 
-  // Run stale-discovery check on startup, then every 6 hours
+  // Seed missing benefits for top 20 universities, then run stale-discovery check
+  seedUniversityBenefits().catch(() => {});
   runScheduledDiscoveries();
   setInterval(runScheduledDiscoveries, 6 * 60 * 60 * 1000);
 });
