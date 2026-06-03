@@ -28,6 +28,7 @@ const BENEFIT_CATEGORIES = [
 ];
 
 const TOP_UNIVERSITIES = [
+  'Generic',
   'USC',
   'UCLA',
   'Harvard',
@@ -113,13 +114,37 @@ function requireAuth(req, res, next) {
 
 // ── AI Perks Discovery ───────────────────────────────────────────────────────
 async function discoverUniversityPerks(university, force = false) {
-  if (!university || university === 'Generic') return [];
+  if (!university) return [];
 
   // Check if recently run
   const existing = await prisma.universityDiscovery.findUnique({ where: { university } });
   if (!force && existing && (Date.now() - existing.lastRunAt.getTime()) < SEVEN_DAYS_MS) {
     return [];
   }
+
+  const userPrompt = university === 'Generic'
+    ? `Find the best student discounts, perks, and money-saving opportunities available to ALL college students in the US in 2026, regardless of school. Include: software discounts (GitHub, Adobe, Notion, etc.), banking bonuses, travel perks, streaming deals, health benefits, career perks, food discounts, and anything students widely qualify for.
+
+Return a JSON array of 10-20 perks. Each item must have exactly these fields:
+- "title": short name (max 50 chars)
+- "description": what it offers (1-2 sentences)
+- "savings": estimated savings like "$600/year" or "50% off"
+- "howToClaim": how to get it (1-3 sentences)
+- "category": exactly one of: ${BENEFIT_CATEGORIES.map(c => `"${c}"`).join(', ')}
+- "sourceUrl": official URL to claim, or "" if unknown
+
+Focus on real, widely-available benefits any student can claim today. Return ONLY the JSON array.`
+    : `Find all student discounts, perks, hidden benefits, and money-saving opportunities specifically for ${university} students in 2026. Include: software discounts, banking bonuses, local business deals, travel perks, health benefits, gym memberships, career perks, food discounts, and anything else students might not know about.
+
+Return a JSON array of 10-20 perks. Each item must have exactly these fields:
+- "title": short name (max 50 chars)
+- "description": what it offers (1-2 sentences)
+- "savings": estimated savings like "$600/year" or "50% off"
+- "howToClaim": how to get it (1-3 sentences)
+- "category": exactly one of: ${BENEFIT_CATEGORIES.map(c => `"${c}"`).join(', ')}
+- "sourceUrl": official URL to claim, or "" if unknown
+
+Focus on real, actionable benefits students can claim today. Return ONLY the JSON array.`;
 
   const response = await anthropic.messages.create({
     model: 'claude-haiku-4-5-20251001',
@@ -134,17 +159,7 @@ async function discoverUniversityPerks(university, force = false) {
     messages: [
       {
         role: 'user',
-        content: `Find all student discounts, perks, hidden benefits, and money-saving opportunities specifically for ${university} students in 2026. Include: software discounts, banking bonuses, local business deals, travel perks, health benefits, gym memberships, career perks, food discounts, and anything else students might not know about.
-
-Return a JSON array of 10-20 perks. Each item must have exactly these fields:
-- "title": short name (max 50 chars)
-- "description": what it offers (1-2 sentences)
-- "savings": estimated savings like "$600/year" or "50% off"
-- "howToClaim": how to get it (1-3 sentences)
-- "category": exactly one of: ${BENEFIT_CATEGORIES.map(c => `"${c}"`).join(', ')}
-- "sourceUrl": official URL to claim, or "" if unknown
-
-Focus on real, actionable benefits students can claim today. Return ONLY the JSON array.`,
+        content: userPrompt,
       },
     ],
   });
