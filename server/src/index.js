@@ -221,10 +221,16 @@ async function seedUniversityBenefits() {
       const count = await prisma.universityBenefit.count({ where: { university } });
       if (count === 0) {
         console.log(`[seed] Discovering benefits for ${university}...`);
-        await discoverUniversityPerks(university, false);
+        // force=true: bypass the 7-day cache since we already know benefits are missing
+        const perks = await discoverUniversityPerks(university, true);
+        console.log(`[seed] ${university}: ${perks.length} benefits saved`);
         await new Promise(r => setTimeout(r, 2000));
+      } else {
+        console.log(`[seed] ${university}: already has ${count} benefits, skipping`);
       }
-    } catch (_) {}
+    } catch (err) {
+      console.error(`[seed] Failed to discover benefits for ${university}:`, err.message);
+    }
   }
   console.log('[seed] University benefits seeding complete.');
 }
