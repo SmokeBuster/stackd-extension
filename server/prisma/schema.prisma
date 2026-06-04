@@ -36,9 +36,11 @@ model ReferralCode {
   noVotes     Int        @default(0)
   successRate Float      @default(0)
   dealDna     String?
-  isExpired   Boolean    @default(false)
-  source      String?
-  createdAt   DateTime   @default(now())
+  isExpired     Boolean    @default(false)
+  source        String?
+  lastVerified  DateTime?
+  trendingUntil DateTime?
+  createdAt     DateTime   @default(now())
   userId      String
   user        User       @relation(fields: [userId], references: [id])
   codeVotes   CodeVote[]

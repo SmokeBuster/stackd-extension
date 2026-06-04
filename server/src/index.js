@@ -7,6 +7,7 @@ const { Strategy: GoogleStrategy } = require('passport-google-oauth20');
 const jwt      = require('jsonwebtoken');
 const { PrismaClient } = require('@prisma/client');
 const Anthropic = require('@anthropic-ai/sdk');
+const { startDailyRefreshCron } = require('./codeFetcher');
 
 const prisma    = new PrismaClient();
 const anthropic = new Anthropic();
@@ -322,6 +323,20 @@ app.put('/api/me/university', requireAuth, async (req, res) => {
     if (university !== 'Generic') {
       discoverUniversityPerks(university, false).catch(() => {});
     }
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// ── API: trending codes ──────────────────────────────────────────────────────
+app.get('/api/codes/trending', async (_req, res) => {
+  try {
+    const codes = await prisma.referralCode.findMany({
+      where:   { isExpired: false, trendingUntil: { gt: new Date() } },
+      orderBy: { trendingUntil: 'asc' },
+      include: { user: { select: { name: true, avatar: true } } },
+    });
+    res.json(codes);
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -796,4 +811,7 @@ app.listen(PORT, '0.0.0.0', () => {
   seedUniversityBenefits().catch(() => {});
   runScheduledDiscoveries();
   setInterval(runScheduledDiscoveries, 6 * 60 * 60 * 1000);
+
+  // Daily deal refresh at midnight
+  startDailyRefreshCron(prisma, anthropic);
 });

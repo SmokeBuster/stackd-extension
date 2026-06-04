@@ -938,6 +938,33 @@ header {
   white-space: nowrap;
 }
 
+.expires-soon-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(90deg, #DC2626 0%, #EF4444 100%);
+  padding: 2px 7px;
+  border-radius: var(--r-full);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.codes-updated-footer {
+  text-align: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  font-weight: 500;
+  color: var(--muted-dim);
+  letter-spacing: 0.05em;
+  padding: 6px 0 2px;
+  opacity: 0.6;
+}
+
 .card-desc {
   font-size: 13px;
   color: #c7c4d7;

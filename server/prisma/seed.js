@@ -138,8 +138,9 @@ async function main() {
     console.log(`Removed ${deleted.count} old seed code(s).`);
   }
 
+  const now = new Date();
   await prisma.referralCode.createMany({
-    data: seedCodes.map(c => ({ ...c, userId: teamUser.id })),
+    data: seedCodes.map(c => ({ ...c, userId: teamUser.id, lastVerified: now })),
   });
   console.log(`Seeded ${seedCodes.length} verified student deals.`);
 }

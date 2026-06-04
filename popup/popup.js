@@ -1083,18 +1083,20 @@ function renderCodes(codes, currentDomain) {
     return;
   }
 
+  const now    = Date.now();
   const sorted = [...codes].sort((a, b) => {
     const aM = currentDomain && currentDomain.includes(a.domain.replace(/^www\./, ''));
     const bM = currentDomain && currentDomain.includes(b.domain.replace(/^www\./, ''));
     return Number(bM) - Number(aM);
   });
 
-  list.innerHTML = sorted.map((code, index) => {
-    const isSiteMatch = currentDomain && currentDomain.includes(code.domain.replace(/^www\./, ''));
-    const isTrending  = index < 3;
-    const isVerified  = (code.yesVotes ?? 0) >= 10;
-    const total       = (code.yesVotes ?? 0) + (code.noVotes ?? 0);
-    const rate        = total > 0 ? Math.round((code.yesVotes / total) * 100) : null;
+  list.innerHTML = sorted.map(code => {
+    const isSiteMatch   = currentDomain && currentDomain.includes(code.domain.replace(/^www\./, ''));
+    const isTrending    = code.trendingUntil && new Date(code.trendingUntil).getTime() > now;
+    const isExpiringSoon = !isTrending && _isExpiringSoon(code.expiresIn);
+    const isVerified    = (code.yesVotes ?? 0) >= 10;
+    const total         = (code.yesVotes ?? 0) + (code.noVotes ?? 0);
+    const rate          = total > 0 ? Math.round((code.yesVotes / total) * 100) : null;
 
     return `
       <div class="code-card ${isSiteMatch ? 'site-match' : ''}">
@@ -1107,7 +1109,8 @@ function renderCodes(codes, currentDomain) {
             </div>
           </div>
           <div class="card-top-right">
-            ${isTrending ? '<span class="trending-badge">🔥 Trending</span>' : ''}
+            ${isTrending     ? '<span class="trending-badge">🔥 Limited Time</span>'  : ''}
+            ${isExpiringSoon ? '<span class="expires-soon-badge">⏰ Expires Soon</span>' : ''}
             <div class="earn-pill">🪙 +${code.coins}</div>
           </div>
         </div>
@@ -1131,6 +1134,32 @@ function renderCodes(codes, currentDomain) {
         </div>
       </div>`;
   }).join('');
+
+  // "Updated today / X days ago" footer based on most recent lastVerified
+  const latestMs = sorted.reduce((best, c) => {
+    const t = c.lastVerified ? new Date(c.lastVerified).getTime()
+                             : new Date(c.createdAt).getTime();
+    return t > best ? t : best;
+  }, 0);
+  if (latestMs > 0) {
+    list.insertAdjacentHTML('beforeend',
+      `<div class="codes-updated-footer">${_updatedText(new Date(latestMs))}</div>`);
+  }
+}
+
+function _isExpiringSoon(expiresIn) {
+  if (!expiresIn) return false;
+  const lower = String(expiresIn).toLowerCase().trim();
+  if (lower === 'ongoing' || lower === 'no expiry') return false;
+  const m = lower.match(/^(\d+)\s+day/);
+  return m ? parseInt(m[1], 10) <= 7 : false;
+}
+
+function _updatedText(date) {
+  const days = Math.floor((Date.now() - date.getTime()) / (1000 * 60 * 60 * 24));
+  if (days === 0)  return 'Updated today';
+  if (days === 1)  return 'Updated yesterday';
+  return `Updated ${days} days ago`;
 }
 
 // ── Render gift cards ──────────────────────────────────────────────────────────
