@@ -7,8 +7,8 @@
   const domain = location.hostname.replace(/^www\./, '');
   if (!domain) return;
 
-  const HIDE_KEY  = `stackd_hide_${domain}`;
-  const CACHE_KEY = `stackd_cache_${domain}`;
+  const DISMISSED_KEY = `stackd_dismissed_${domain}`;
+  const CACHE_KEY     = `stackd_cache_${domain}`;
   const HIDE_DURATION = 24 * 60 * 60 * 1000;
   const CACHE_TTL     = 5 * 60 * 1000;
   const RETRY_DELAYS  = [400, 800, 1600, 3000, 5000];
@@ -69,9 +69,9 @@
 
   // ── Main init ─────────────────────────────────────────────────────────────────
   async function init() {
-    // Check hide state
-    const hiddenAt = await storageGet(HIDE_KEY);
-    if (hiddenAt && Date.now() - hiddenAt < HIDE_DURATION) return;
+    // Only hide if user explicitly dismissed (clicked X) within the last 24 hours
+    const dismissed = await storageGet(DISMISSED_KEY);
+    if (dismissed && dismissed.dismissedAt && Date.now() - dismissed.dismissedAt < HIDE_DURATION) return;
 
     // Try local cache first — avoids waking the service worker on every navigation
     let codes = await getCachedCodes();
@@ -141,10 +141,10 @@
       if (e.key === 'Enter' || e.key === ' ') pill.click();
     });
 
-    // Close → hide widget for 24 hours
+    // Close → hide widget for 24 hours (only explicit X click triggers this)
     closeBtn.addEventListener('click', () => {
       host.remove();
-      storageSet({ [HIDE_KEY]: Date.now() });
+      storageSet({ [DISMISSED_KEY]: { dismissedAt: Date.now() } });
     });
 
     openBtn.addEventListener('click', () => {
