@@ -3,16 +3,126 @@ const { PrismaClient } = require('@prisma/client');
 const prisma = new PrismaClient();
 
 const seedCodes = [
-  { brand: 'DoorDash',  domain: 'doordash.com',  emoji: '🍕', code: 'CAMPUS25',       description: '$25 off your first order',        category: 'Food',         coins: 50,  expiresIn: '30 days'  },
-  { brand: 'Uber Eats', domain: 'ubereats.com',   emoji: '🛵', code: 'STUDENT15',      description: '$15 off + free delivery',          category: 'Food',         coins: 30,  expiresIn: '15 days'  },
-  { brand: 'Spotify',   domain: 'spotify.com',    emoji: '🎵', code: 'SPOTISTUDENT',   description: '3 months Premium for $0.99',       category: 'Music',        coins: 75,  expiresIn: '60 days'  },
-  { brand: 'Amazon',    domain: 'amazon.com',     emoji: '📦', code: 'PRIME4STUDENTS', description: '6 months free Prime Student',      category: 'Shopping',     coins: 100, expiresIn: 'No expiry' },
-  { brand: 'Chegg',     domain: 'chegg.com',      emoji: '📚', code: 'STUDYSTACK',     description: '40% off first month',             category: 'Education',    coins: 40,  expiresIn: '7 days'   },
-  { brand: 'Grubhub',   domain: 'grubhub.com',    emoji: '🥡', code: 'CAMPUSEATS',     description: 'Free delivery for 30 days',       category: 'Food',         coins: 25,  expiresIn: '30 days'  },
-  { brand: 'Notion',    domain: 'notion.so',      emoji: '📝', code: 'NOTIONPRO',      description: 'Free Pro plan for students',      category: 'Productivity', coins: 60,  expiresIn: 'No expiry' },
-  { brand: 'Adobe',     domain: 'adobe.com',      emoji: '🎨', code: 'ADOBECC60',      description: '60% off Creative Cloud',          category: 'Design',       coins: 80,  expiresIn: '14 days'  },
-  { brand: 'Coursera',  domain: 'coursera.org',   emoji: '🎓', code: 'LEARNFREE30',    description: '30 days free Coursera Plus',      category: 'Education',    coins: 55,  expiresIn: '21 days'  },
-  { brand: 'Hulu',      domain: 'hulu.com',       emoji: '📺', code: 'HULU99CENTS',    description: '$0.99/mo for 12 months',          category: 'Streaming',    coins: 45,  expiresIn: '45 days'  },
+  {
+    brand:       'Spotify',
+    domain:      'spotify.com',
+    emoji:       '🎵',
+    code:        'SPOTIFY-STUDENT',
+    description: 'Student Premium plan — $5.99/month. Verify at spotify.com/student with your .edu email.',
+    category:    'Music',
+    coins:       50,
+    expiresIn:   'Ongoing',
+    yesVotes:    5,
+    source:      'Verified Student Deal',
+  },
+  {
+    brand:       'Apple Music',
+    domain:      'music.apple.com',
+    emoji:       '🍎',
+    code:        'UNIDAYS-VERIFY',
+    description: 'Student plan — $5.99/month. Verify via UNiDAYS at music.apple.com/student.',
+    category:    'Music',
+    coins:       50,
+    expiresIn:   'Ongoing',
+    yesVotes:    5,
+    source:      'Verified Student Deal',
+  },
+  {
+    brand:       'Amazon Prime Student',
+    domain:      'amazon.com',
+    emoji:       '📦',
+    code:        'PRIME-STUDENT',
+    description: '6 months free, then 50% off Prime. Sign up with your .edu email at amazon.com/studentprime.',
+    category:    'Shopping',
+    coins:       75,
+    expiresIn:   'Ongoing',
+    yesVotes:    5,
+    source:      'Verified Student Deal',
+  },
+  {
+    brand:       'YouTube Premium',
+    domain:      'youtube.com',
+    emoji:       '▶️',
+    code:        'YT-STUDENT',
+    description: 'Student plan — $7.99/month ad-free YouTube + YouTube Music. Verify with .edu email.',
+    category:    'Streaming',
+    coins:       50,
+    expiresIn:   'Ongoing',
+    yesVotes:    5,
+    source:      'Verified Student Deal',
+  },
+  {
+    brand:       'Hulu',
+    domain:      'hulu.com',
+    emoji:       '📺',
+    code:        'HULU-STUDENT',
+    description: 'Student plan — $1.99/month. Verify via UNiDAYS at hulu.com/student.',
+    category:    'Streaming',
+    coins:       50,
+    expiresIn:   'Ongoing',
+    yesVotes:    5,
+    source:      'Verified Student Deal',
+  },
+  {
+    brand:       'Notion',
+    domain:      'notion.so',
+    emoji:       '📝',
+    code:        'NOTION4EDU',
+    description: 'Free Personal Pro plan for students. Apply with your .edu email at notion.so/product/notion-for-education.',
+    category:    'Productivity',
+    coins:       60,
+    expiresIn:   'Ongoing',
+    yesVotes:    5,
+    source:      'Verified Student Deal',
+  },
+  {
+    brand:       'Figma',
+    domain:      'figma.com',
+    emoji:       '🎨',
+    code:        'FIGMA-EDU',
+    description: 'Free Figma Education plan with unlimited projects and full features. Apply at figma.com/education.',
+    category:    'Design',
+    coins:       60,
+    expiresIn:   'Ongoing',
+    yesVotes:    5,
+    source:      'Verified Student Deal',
+  },
+  {
+    brand:       'GitHub',
+    domain:      'github.com',
+    emoji:       '🐙',
+    code:        'GITHUB-EDU',
+    description: 'Free GitHub Pro + 100+ developer tools via the Student Developer Pack. Apply at education.github.com.',
+    category:    'Productivity',
+    coins:       75,
+    expiresIn:   'Ongoing',
+    yesVotes:    5,
+    source:      'Verified Student Deal',
+  },
+  {
+    brand:       'Canva',
+    domain:      'canva.com',
+    emoji:       '🖌️',
+    code:        'CANVA-EDU',
+    description: 'Free Canva Pro for students and teachers. Apply with your .edu email at canva.com/education.',
+    category:    'Design',
+    coins:       60,
+    expiresIn:   'Ongoing',
+    yesVotes:    5,
+    source:      'Verified Student Deal',
+  },
+  {
+    brand:       'Adobe Creative Cloud',
+    domain:      'adobe.com',
+    emoji:       '✏️',
+    code:        'ADOBE-STUDENT',
+    description: '60% off Creative Cloud All Apps. Verify your student status at adobe.com/students.',
+    category:    'Design',
+    coins:       80,
+    expiresIn:   'Ongoing',
+    yesVotes:    5,
+    source:      'Verified Student Deal',
+  },
 ];
 
 async function main() {
@@ -22,15 +132,16 @@ async function main() {
     create: { googleId: 'stackd-seed', email: 'seed@stackd.app', name: 'Stackd Team', coinBalance: 0 },
   });
 
-  const existing = await prisma.referralCode.count({ where: { userId: teamUser.id } });
-  if (existing === 0) {
-    await prisma.referralCode.createMany({
-      data: seedCodes.map(c => ({ ...c, userId: teamUser.id })),
-    });
-    console.log(`Seeded ${seedCodes.length} referral codes.`);
-  } else {
-    console.log(`Seed already applied (${existing} codes found). Skipping.`);
+  // Always replace seed-owned codes so re-running the seed refreshes the data
+  const deleted = await prisma.referralCode.deleteMany({ where: { userId: teamUser.id } });
+  if (deleted.count > 0) {
+    console.log(`Removed ${deleted.count} old seed code(s).`);
   }
+
+  await prisma.referralCode.createMany({
+    data: seedCodes.map(c => ({ ...c, userId: teamUser.id })),
+  });
+  console.log(`Seeded ${seedCodes.length} verified student deals.`);
 }
 
 main()
