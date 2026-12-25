@@ -1,0 +1,12 @@
+# Checks the live server twice a day. GitHub emails you if a check fails.
+name: Server health
+on:
+  schedule:
+    - cron: '17 3,15 * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl --fail --silent --show-error --retry 3 --max-time 30 https://stackd-extension.vercel.app/health

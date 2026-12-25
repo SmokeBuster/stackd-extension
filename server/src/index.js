@@ -92,7 +92,15 @@ app.get('/auth/google/callback',
 app.get('/auth/success', (_req, res) => res.send('<p style="font-family:sans-serif">Signed in to Stackd. You can close this tab.</p>'));
 app.get('/auth/failure', (_req, res) => res.status(401).send('<p>Sign-in failed. Close this tab and try again.</p>'));
 
-app.get('/', (_req, res) => res.send('Stackd API is running.'));
+const page = (title, body) => `<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title></head>
+<body style="font:16px/1.6 system-ui,sans-serif;max-width:680px;margin:40px auto;padding:0 16px;color:#17181c">${body}</body></html>`;
+app.get('/', (_req, res) => res.send(page('Stackd: student deals', `<h1>Stackd</h1>
+<p>A free Chrome extension that shows student discounts and shared referral codes on the sites you shop.</p>
+<p><a href="https://chromewebstore.google.com/detail/jcaecmbglfgljfaboiemfknjenckmdhl">Add to Chrome</a></p>
+<p>Sign in with Google is used only to share codes, vote and see campus perks.</p>
+<p><a href="/privacy">Privacy policy</a> · <a href="mailto:gettstackd@gmail.com">gettstackd@gmail.com</a></p>`)));
+app.get('/privacy', (_req, res) => res.send(page('Stackd privacy policy', require('./privacy.json'))));
 app.get('/health', route(async (_req, res) => {
   await prisma.$queryRaw`SELECT 1`;
   res.json({ status: 'ok', database: 'ok' });
