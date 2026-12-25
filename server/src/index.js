@@ -8,7 +8,9 @@ const jwt      = require('jsonwebtoken');
 const prisma   = require('./db');
 const { askJson } = require('./ai');
 
-const API_URL = (process.env.API_URL || 'http://localhost:3001').replace(/\/$/, '');
+// Vercel provides its production domain, so API_URL only needs setting elsewhere.
+const vercelUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
+const API_URL = (process.env.API_URL || vercelUrl || 'http://localhost:3001').replace(/\/$/, '');
 const AI_DAILY_LIMIT = 15;
 const WEEK = 7 * 24 * 60 * 60 * 1000;
 
