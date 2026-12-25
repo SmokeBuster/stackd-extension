@@ -1,24 +1,17 @@
 {
   "manifest_version": 3,
-  "name": "Stackd",
-  "version": "1.2.2",
-  "description": "Share referral codes, earn coins, and redeem gift cards — built for students.",
+  "name": "Stackd: Student Deals",
+  "version": "2.0.0",
+  "description": "Student discounts and community referral codes, right on the sites you shop.",
+  "icons": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
   "action": {
-    "default_popup": "popup/popup.html"
+    "default_popup": "popup/popup.html",
+    "default_icon": { "16": "icons/icon16.png", "48": "icons/icon48.png" }
   },
-  "background": {
-    "service_worker": "background.js"
-  },
+  "background": { "service_worker": "background.js" },
   "content_scripts": [
-    {
-      "matches": ["https://*/*", "http://*/*"],
-      "js": ["content.js"],
-      "run_at": "document_idle"
-    }
+    { "matches": ["https://*/*", "http://*/*"], "js": ["content.js"], "run_at": "document_idle" }
   ],
-  "permissions": ["activeTab", "tabs", "storage"],
-  "host_permissions": [
-    "https://stackd-extension-1.onrender.com/*",
-    "https://*/*"
-  ]
+  "permissions": ["activeTab", "storage"],
+  "host_permissions": ["https://YOUR-PROJECT.vercel.app/*"]
 }

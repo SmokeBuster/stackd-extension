@@ -1,6 +1,6 @@
 # Privacy Policy — Stackd
 
-**Last updated: May 27, 2026**
+**Last updated: December 24, 2026**
 
 Stackd ("we", "our", or "us") is a Chrome extension that helps students discover and share referral codes and exclusive discounts. This Privacy Policy explains what information we collect, how we use it, and your rights regarding that information.
 
@@ -20,13 +20,13 @@ We do not receive or store your Google password. Authentication is handled entir
 ### Information you provide directly
 - **University** — optionally selected during onboarding to personalize your benefits feed
 - **Referral codes** — codes you choose to share with the community (brand, website, discount description, and code string)
-- **Search queries** — queries you type into the AI Smart Search, stored locally in your browser only
+- **Search queries** — sent to our server only when you choose "Ask AI for ideas"; not saved
 - **Community perks** — student benefits you voluntarily submit for your university
 
 ### Information collected automatically
-- **Coin balance and transaction history** — coins earned from sharing codes and spent on gift card redemptions, stored server-side tied to your account
+- **AI usage count** — how many AI requests you make each day, to enforce a daily limit
 - **Code votes** — whether you marked a referral code as working or not working
-- **Domain visits** — the current website domain is checked locally against our code database to show the floating widget; it is not logged or transmitted to our servers
+- **Current website** — the extension compares the site you are on with the deal list inside your browser; your browsing is not sent to our servers
 
 ---
 
@@ -37,7 +37,6 @@ We do not receive or store your Google password. Authentication is handled entir
 | Name, email, profile photo | Account creation, authentication, and display in the extension UI |
 | University | Personalizing your benefits feed with university-specific perks |
 | Referral codes you share | Displaying them to other Stackd users in the extension |
-| Coin balance | Tracking rewards earned from sharing codes and enabling gift card redemptions |
 | Code votes | Calculating success rates so the community knows which codes are working |
 | Community perks | Showing them to other students at your university |
 
@@ -47,11 +46,10 @@ We do **not** use your information for advertising, behavioral tracking, or any 
 
 ## 3. AI Features
 
-Stackd uses the Anthropic Claude API to power two features:
+Stackd uses the Anthropic Claude API for two optional features:
 
-- **AI Smart Search** — when a search returns zero results, your search query is sent to Claude to find relevant referral codes or student discounts. The query is not permanently associated with your identity on Anthropic's systems.
-- **Deal DNA** — a brief analysis of a specific referral code (brand name, description, and code) is sent to Claude to generate deal insights.
-- **AI Benefits Discovery** — your university name is sent to Claude to discover perks relevant to students at your school.
+- **Ask AI for ideas** — your search text is sent to Claude to suggest student discount programs.
+- **Find more perks with AI** — your school name is sent to Claude to suggest student perks.
 
 Anthropic processes these requests under their own [Privacy Policy](https://www.anthropic.com/privacy). We do not send your name, email, or any personally identifiable information to Claude.
 
@@ -59,9 +57,9 @@ Anthropic processes these requests under their own [Privacy Policy](https://www.
 
 ## 4. Data Storage
 
-- Your account data (name, email, university, coin balance, codes, votes) is stored in our secure database hosted on [Render](https://render.com).
+- Your account data (name, email, university, codes, votes) is stored in our secure database hosted by [Neon](https://neon.com).
 - Your authentication token is stored locally in Chrome's extension storage (`chrome.storage.local`) on your device.
-- Recent searches and widget display preferences are stored locally in Chrome's extension storage and never transmitted to our servers.
+- A cached copy of the deal list and widget display preferences are stored locally in Chrome's extension storage and never transmitted to our servers.
 - We do not use cookies.
 
 ---
@@ -72,8 +70,8 @@ Anthropic processes these requests under their own [Privacy Policy](https://www.
 
 We share data only in the following limited circumstances:
 
-- **With other Stackd users** — referral codes you submit and community perks you share are visible to all users of the extension. Your name and profile photo may be shown alongside codes you share.
-- **With service providers** — we use Render for hosting and Anthropic for AI features. Both are bound by their own privacy policies and process only the data necessary to operate the service.
+- **With other Stackd users** — referral codes you submit and community perks you share are visible to all users of the extension. Your first name may be shown alongside codes you share.
+- **With service providers** — we use Vercel and Neon for hosting and Anthropic for AI features. Both are bound by their own privacy policies and process only the data necessary to operate the service.
 - **If required by law** — we may disclose information if compelled by a valid legal process.
 
 ---
@@ -96,7 +94,6 @@ To permanently delete your Stackd account and all associated data:
 
 Upon deletion, we will permanently remove:
 - Your name, email, and profile information
-- Your coin balance and redemption history
 - All referral codes you submitted
 - Your code votes and community perk submissions
 - Your university selection

@@ -176,22 +176,26 @@
     const rows  = codes.map(c => `
       <div class="code-row">
         <div class="code-left">
-          <span class="brand-emoji">${esc(c.emoji || '🏷️')}</span>
+          <span class="brand-mark">${esc((c.brand || '?').charAt(0).toUpperCase())}</span>
           <div class="brand-info">
             <div class="brand-name">${esc(c.brand)}</div>
             <div class="brand-desc">${esc(c.description)}</div>
           </div>
         </div>
         <div class="code-right">
-          <span class="code-chip" title="${esc(c.code)}">${esc(c.code)}</span>
-          <button class="copy-btn" data-copy="${esc(c.code)}">Copy</button>
+          ${c.code
+            ? `<span class="code-chip" title="${esc(c.code)}">${esc(c.code)}</span>
+               <button class="copy-btn" data-copy="${esc(c.code)}">Copy</button>`
+            : /^https:\/\//.test(c.url || '')
+              ? `<a class="copy-btn" href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">Get deal</a>`
+              : ''}
         </div>
       </div>`).join('');
 
     return `
 <style>${WIDGET_CSS}</style>
 <div id="st-pill" class="pill" role="button" tabindex="0" aria-label="${count} Stackd deal${count !== 1 ? 's' : ''} available">
-  🏷️ <span class="pill-count">${count} deal${count !== 1 ? 's' : ''}</span> here
+  <span class="pill-count">${count} deal${count !== 1 ? 's' : ''}</span> here
 </div>
 <div id="st-card" class="card" role="dialog" aria-label="Stackd deals">
   <div class="card-header">
@@ -212,79 +216,26 @@
   // ── Shadow DOM styles (isolated — no host page interference) ──────────────────
   const WIDGET_CSS = `
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    .pill {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: linear-gradient(135deg, #6366f1 0%, #818cf8 100%);
-      border: 1px solid rgba(192,193,255,0.35); border-radius: 9999px;
-      padding: 10px 20px;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
-      font-size: 13.5px; font-weight: 600; color: #fff; cursor: pointer;
-      pointer-events: auto; user-select: none;
-      box-shadow: 0 4px 24px rgba(99,102,241,0.5), 0 2px 8px rgba(0,0,0,0.4);
-      white-space: nowrap; letter-spacing: -0.1px;
-    }
-    .pill:hover { box-shadow: 0 6px 32px rgba(99,102,241,0.65), 0 2px 8px rgba(0,0,0,0.4); transform: translateY(-1px) !important; }
-    .pill:active { transform: scale(0.97) !important; }
+    .pill, .card { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #17181c; pointer-events: auto; }
+    .pill { background: #3d35c9; color: #fff; border-radius: 999px; padding: 10px 18px; font-size: 13px; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,.22); }
     .pill-count { font-weight: 700; }
-
-    .card {
-      display: none; flex-direction: column; width: 308px;
-      background: #141414; border: 1px solid rgba(255,255,255,0.10);
-      border-radius: 18px; overflow: hidden;
-      box-shadow: 0 0 0 1px rgba(99,102,241,0.12), 0 16px 56px rgba(0,0,0,0.75), 0 4px 16px rgba(99,102,241,0.18);
-      pointer-events: auto; opacity: 0; transform: translateY(18px) scale(0.96);
-      transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.34,1.56,0.64,1);
-    }
-
-    .card-header {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 11px 14px; border-bottom: 1px solid rgba(255,255,255,0.07);
-      background: rgba(8,8,8,0.5);
-    }
-    .card-logo { display: flex; align-items: center; gap: 7px; }
-    .logo-mark {
-      width: 24px; height: 24px;
-      background: linear-gradient(135deg, rgba(99,102,241,0.45) 0%, rgba(128,131,255,0.25) 100%);
-      border: 1px solid rgba(192,193,255,0.25); border-radius: 7px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 13px; font-weight: 800; color: #fff;
-      font-family: -apple-system, BlinkMacSystemFont, sans-serif; letter-spacing: -0.5px;
-    }
-    .logo-text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 14.5px; font-weight: 700; color: #e5e2e1; letter-spacing: -0.3px; }
-    .card-header-right { display: flex; align-items: center; gap: 9px; }
-    .deal-label { font-family: monospace; font-size: 9.5px; font-weight: 600; color: rgba(192,193,255,0.6); letter-spacing: 0.03em; white-space: nowrap; }
-    .close-btn {
-      width: 22px; height: 22px; background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(255,255,255,0.09); border-radius: 9999px;
-      color: rgba(199,196,215,0.55); font-size: 10px; cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
-      transition: background 0.15s, color 0.15s; flex-shrink: 0; line-height: 1;
-    }
-    .close-btn:hover { background: rgba(255,255,255,0.13); color: #fff; }
-
-    .code-list { display: flex; flex-direction: column; }
-    .code-row {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 8px; padding: 10px 14px;
-      border-bottom: 1px solid rgba(255,255,255,0.05); transition: background 0.15s;
-    }
-    .code-row:last-child { border-bottom: none; }
-    .code-row:hover { background: rgba(255,255,255,0.025); }
-
-    .code-left { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
-    .brand-emoji { font-size: 19px; flex-shrink: 0; line-height: 1; }
-    .brand-info  { min-width: 0; }
-    .brand-name { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 12.5px; font-weight: 600; color: #e5e2e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.1px; }
-    .brand-desc { font-size: 10.5px; color: rgba(199,196,215,0.48); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
-    .code-right { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
-    .code-chip { font-family: 'Courier New', 'Lucida Console', monospace; font-size: 10px; font-weight: 700; color: #c0c1ff; background: rgba(99,102,241,0.14); border: 1.5px dashed rgba(99,102,241,0.45); border-radius: 5px; padding: 3px 7px; letter-spacing: 0.06em; white-space: nowrap; max-width: 68px; overflow: hidden; text-overflow: ellipsis; display: block; }
-    .copy-btn { background: #6366f1; color: #fff; border: none; border-radius: 9999px; padding: 4px 11px; font-size: 10.5px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: box-shadow 0.15s, background 0.15s, color 0.15s; box-shadow: 0 2px 10px rgba(99,102,241,0.45); font-family: -apple-system, BlinkMacSystemFont, sans-serif; letter-spacing: 0.01em; }
-    .copy-btn:hover  { box-shadow: 0 3px 14px rgba(99,102,241,0.62); }
-    .copy-btn:active { transform: scale(0.95); }
-
-    .open-btn { display: block; width: calc(100% - 28px); margin: 2px 14px 13px; background: rgba(99,102,241,0.10); border: 1px solid rgba(99,102,241,0.28); border-radius: 9999px; padding: 9px; font-size: 12px; font-weight: 600; color: rgba(192,193,255,0.85); cursor: pointer; text-align: center; transition: background 0.15s, border-color 0.15s, color 0.15s; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; letter-spacing: -0.1px; }
-    .open-btn:hover { background: rgba(99,102,241,0.2); border-color: rgba(99,102,241,0.5); color: #fff; }
+    .card { display: none; flex-direction: column; width: 320px; background: #fff; border: 1px solid #e4e4e9; border-radius: 14px; overflow: hidden; box-shadow: 0 14px 40px rgba(0,0,0,.2); opacity: 0; transform: translateY(12px); transition: opacity .2s, transform .2s; }
+    .card-header { display: flex; align-items: center; justify-content: space-between; padding: 11px 14px; border-bottom: 1px solid #ececf0; }
+    .card-logo, .card-header-right, .code-left, .code-right { display: flex; align-items: center; gap: 8px; }
+    .logo-mark, .brand-mark { display: flex; align-items: center; justify-content: center; border-radius: 7px; font-weight: 700; flex-shrink: 0; }
+    .logo-mark { width: 24px; height: 24px; background: #3d35c9; color: #fff; font-size: 13px; }
+    .brand-mark { width: 30px; height: 30px; background: #eeedfc; color: #3d35c9; font-size: 14px; }
+    .logo-text { font-size: 14px; font-weight: 700; }
+    .deal-label { font-size: 11px; color: #6b6d76; }
+    .close-btn { border: none; background: none; color: #6b6d76; font-size: 13px; cursor: pointer; padding: 4px; }
+    .code-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; border-bottom: 1px solid #ececf0; }
+    .code-left { min-width: 0; flex: 1; }
+    .brand-info { min-width: 0; }
+    .brand-name { font-size: 13px; font-weight: 600; }
+    .brand-desc { font-size: 11px; color: #6b6d76; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .code-chip { font: 700 11px ui-monospace, monospace; border: 1px dashed #b9b6ea; border-radius: 5px; padding: 4px 6px; max-width: 90px; overflow: hidden; text-overflow: ellipsis; }
+    .copy-btn { background: #3d35c9; color: #fff; border: none; border-radius: 7px; padding: 6px 11px; font-size: 11px; font-weight: 600; cursor: pointer; text-decoration: none; white-space: nowrap; }
+    .open-btn { margin: 10px 14px 12px; background: #f4f4f6; border: none; border-radius: 8px; padding: 9px; font-size: 12px; font-weight: 600; color: #17181c; cursor: pointer; }
   `;
 
   // ── Utility helpers ───────────────────────────────────────────────────────────
