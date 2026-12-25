@@ -88,7 +88,7 @@ Search queries typed into the AI Smart Search are stored only in your local brow
 
 To permanently delete your Stackd account and all associated data:
 
-1. Email us at **getstackd@gmail.com** with the subject line **"Delete my account"**
+1. Email us at **gettstackd@gmail.com** with the subject line **"Delete my account"**
 2. Include the email address linked to your Stackd account
 3. We will process your request and confirm deletion within **7 business days**
 
@@ -102,7 +102,7 @@ Upon deletion, we will permanently remove:
 
 ## 8. Children's Privacy
 
-Stackd is intended for college and university students (18 years of age or older). We do not knowingly collect personal information from anyone under the age of 13. If you believe a minor has provided us with personal information, please contact us at getstackd@gmail.com and we will delete it promptly.
+Stackd is intended for college and university students (18 years of age or older). We do not knowingly collect personal information from anyone under the age of 13. If you believe a minor has provided us with personal information, please contact us at gettstackd@gmail.com and we will delete it promptly.
 
 ---
 
@@ -115,7 +115,7 @@ We use industry-standard practices to protect your information:
 - We use OAuth 2.0 for Google Sign-In — we never see or store your Google password
 - Access to our database is restricted to our backend service
 
-No method of transmission or storage is 100% secure. If you become aware of a security issue, please contact us immediately at getstackd@gmail.com.
+No method of transmission or storage is 100% secure. If you become aware of a security issue, please contact us immediately at gettstackd@gmail.com.
 
 ---
 
@@ -129,6 +129,6 @@ We may update this Privacy Policy from time to time. When we do, we will update 
 
 If you have any questions, concerns, or requests regarding this Privacy Policy, please contact us:
 
-**Email:** getstackd@gmail.com
+**Email:** gettstackd@gmail.com
 
 We will respond to all privacy-related inquiries within 5 business days.
