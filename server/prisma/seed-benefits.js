@@ -1,6 +1,6 @@
-const { PrismaClient } = require('@prisma/client');
+require('dotenv').config();
+const prisma = require('../src/db');
 
-const prisma = new PrismaClient();
 
 const benefits = [
   // ── USC ──────────────────────────────────────────────────────────────

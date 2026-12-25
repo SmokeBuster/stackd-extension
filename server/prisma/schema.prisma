@@ -1,5 +1,6 @@
 generator client {
-  provider = "prisma-client-js"
+  provider   = "prisma-client-js"
+  engineType = "client"
 }
 
 datasource db {
@@ -36,6 +37,7 @@ model ReferralCode {
   noVotes     Int        @default(0)
   successRate Float      @default(0)
   dealDna     String?
+  url         String?
   isExpired     Boolean    @default(false)
   source        String?
   lastVerified  DateTime?
@@ -52,7 +54,7 @@ model CodeVote {
   userId    String
   vote      String
   createdAt DateTime     @default(now())
-  code      ReferralCode @relation(fields: [codeId], references: [id])
+  code      ReferralCode @relation(fields: [codeId], references: [id], onDelete: Cascade)
   user      User         @relation(fields: [userId], references: [id])
 
   @@unique([codeId, userId])
@@ -94,7 +96,7 @@ model BenefitUpvote {
   benefitId String
   userId    String
   createdAt DateTime          @default(now())
-  benefit   UniversityBenefit @relation(fields: [benefitId], references: [id])
+  benefit   UniversityBenefit @relation(fields: [benefitId], references: [id], onDelete: Cascade)
   user      User              @relation(fields: [userId], references: [id])
 
   @@unique([benefitId, userId])
@@ -104,4 +106,12 @@ model UniversityDiscovery {
   id         String   @id @default(cuid())
   university String   @unique
   lastRunAt  DateTime @default(now())
+}
+
+model AiUsage {
+  userId String
+  day    String
+  count  Int    @default(0)
+
+  @@id([userId, day])
 }

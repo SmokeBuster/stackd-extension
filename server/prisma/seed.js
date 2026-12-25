@@ -1,150 +1,34 @@
-const { PrismaClient } = require('@prisma/client');
+// Official student programs. Safe to run repeatedly: adds or updates, never deletes.
+require('dotenv').config();
+const prisma = require('../src/db');
 
-const prisma = new PrismaClient();
-
-const seedCodes = [
-  {
-    brand:       'Spotify',
-    domain:      'spotify.com',
-    emoji:       '🎵',
-    code:        'SPOTIFY-STUDENT',
-    description: 'Student Premium plan — $5.99/month. Verify at spotify.com/student with your .edu email.',
-    category:    'Music',
-    coins:       50,
-    expiresIn:   'Ongoing',
-    yesVotes:    5,
-    source:      'Verified Student Deal',
-  },
-  {
-    brand:       'Apple Music',
-    domain:      'music.apple.com',
-    emoji:       '🍎',
-    code:        'UNIDAYS-VERIFY',
-    description: 'Student plan — $5.99/month. Verify via UNiDAYS at music.apple.com/student.',
-    category:    'Music',
-    coins:       50,
-    expiresIn:   'Ongoing',
-    yesVotes:    5,
-    source:      'Verified Student Deal',
-  },
-  {
-    brand:       'Amazon Prime Student',
-    domain:      'amazon.com',
-    emoji:       '📦',
-    code:        'PRIME-STUDENT',
-    description: '6 months free, then 50% off Prime. Sign up with your .edu email at amazon.com/studentprime.',
-    category:    'Shopping',
-    coins:       75,
-    expiresIn:   'Ongoing',
-    yesVotes:    5,
-    source:      'Verified Student Deal',
-  },
-  {
-    brand:       'YouTube Premium',
-    domain:      'youtube.com',
-    emoji:       '▶️',
-    code:        'YT-STUDENT',
-    description: 'Student plan — $7.99/month ad-free YouTube + YouTube Music. Verify with .edu email.',
-    category:    'Streaming',
-    coins:       50,
-    expiresIn:   'Ongoing',
-    yesVotes:    5,
-    source:      'Verified Student Deal',
-  },
-  {
-    brand:       'Hulu',
-    domain:      'hulu.com',
-    emoji:       '📺',
-    code:        'HULU-STUDENT',
-    description: 'Student plan — $1.99/month. Verify via UNiDAYS at hulu.com/student.',
-    category:    'Streaming',
-    coins:       50,
-    expiresIn:   'Ongoing',
-    yesVotes:    5,
-    source:      'Verified Student Deal',
-  },
-  {
-    brand:       'Notion',
-    domain:      'notion.so',
-    emoji:       '📝',
-    code:        'NOTION4EDU',
-    description: 'Free Personal Pro plan for students. Apply with your .edu email at notion.so/product/notion-for-education.',
-    category:    'Productivity',
-    coins:       60,
-    expiresIn:   'Ongoing',
-    yesVotes:    5,
-    source:      'Verified Student Deal',
-  },
-  {
-    brand:       'Figma',
-    domain:      'figma.com',
-    emoji:       '🎨',
-    code:        'FIGMA-EDU',
-    description: 'Free Figma Education plan with unlimited projects and full features. Apply at figma.com/education.',
-    category:    'Design',
-    coins:       60,
-    expiresIn:   'Ongoing',
-    yesVotes:    5,
-    source:      'Verified Student Deal',
-  },
-  {
-    brand:       'GitHub',
-    domain:      'github.com',
-    emoji:       '🐙',
-    code:        'GITHUB-EDU',
-    description: 'Free GitHub Pro + 100+ developer tools via the Student Developer Pack. Apply at education.github.com.',
-    category:    'Productivity',
-    coins:       75,
-    expiresIn:   'Ongoing',
-    yesVotes:    5,
-    source:      'Verified Student Deal',
-  },
-  {
-    brand:       'Canva',
-    domain:      'canva.com',
-    emoji:       '🖌️',
-    code:        'CANVA-EDU',
-    description: 'Free Canva Pro for students and teachers. Apply with your .edu email at canva.com/education.',
-    category:    'Design',
-    coins:       60,
-    expiresIn:   'Ongoing',
-    yesVotes:    5,
-    source:      'Verified Student Deal',
-  },
-  {
-    brand:       'Adobe Creative Cloud',
-    domain:      'adobe.com',
-    emoji:       '✏️',
-    code:        'ADOBE-STUDENT',
-    description: '60% off Creative Cloud All Apps. Verify your student status at adobe.com/students.',
-    category:    'Design',
-    coins:       80,
-    expiresIn:   'Ongoing',
-    yesVotes:    5,
-    source:      'Verified Student Deal',
-  },
+const deals = [
+  ['Spotify', 'spotify.com', 'Music', 'Discounted Premium for verified students.', 'https://www.spotify.com/us/student/'],
+  ['Apple Music', 'music.apple.com', 'Music', 'Student plan at a lower monthly price.', 'https://www.apple.com/apple-music/'],
+  ['Amazon Prime', 'amazon.com', 'Shopping', 'Prime for students and young adults: free trial, then a reduced price.', 'https://www.amazon.com/joinstudent'],
+  ['YouTube Premium', 'youtube.com', 'Streaming', 'Student plan for ad-free YouTube and YouTube Music.', 'https://www.youtube.com/premium/student'],
+  ['Hulu', 'hulu.com', 'Streaming', 'Reduced-price ad-supported plan for students.', 'https://www.hulu.com/student'],
+  ['Notion', 'notion.so', 'Productivity', 'Free education plan with a school email.', 'https://www.notion.com/product/notion-for-education'],
+  ['Figma', 'figma.com', 'Design', 'Free education plan for verified students.', 'https://www.figma.com/education/'],
+  ['GitHub', 'github.com', 'Education', 'Student Developer Pack: free developer tools.', 'https://education.github.com/pack'],
+  ['Adobe', 'adobe.com', 'Design', 'Student pricing on Creative Cloud.', 'https://www.adobe.com/creativecloud/buy/students.html'],
 ];
 
 async function main() {
-  const teamUser = await prisma.user.upsert({
-    where:  { googleId: 'stackd-seed' },
+  const team = await prisma.user.upsert({
+    where: { googleId: 'stackd-seed' },
     update: {},
-    create: { googleId: 'stackd-seed', email: 'seed@stackd.app', name: 'Stackd Team', coinBalance: 0 },
+    create: { googleId: 'stackd-seed', email: 'seed@stackd.app', name: 'Stackd' },
   });
-
-  // Always replace seed-owned codes so re-running the seed refreshes the data
-  const deleted = await prisma.referralCode.deleteMany({ where: { userId: teamUser.id } });
-  if (deleted.count > 0) {
-    console.log(`Removed ${deleted.count} old seed code(s).`);
+  for (const [brand, domain, category, description, url] of deals) {
+    const data = { brand, domain, category, description, url, code: '', source: 'official', isExpired: false };
+    const existing = await prisma.referralCode.findFirst({ where: { userId: team.id, domain } });
+    if (existing) await prisma.referralCode.update({ where: { id: existing.id }, data });
+    else await prisma.referralCode.create({ data: { ...data, userId: team.id } });
   }
-
-  const now = new Date();
-  await prisma.referralCode.createMany({
-    data: seedCodes.map(c => ({ ...c, userId: teamUser.id, lastVerified: now })),
-  });
-  console.log(`Seeded ${seedCodes.length} verified student deals.`);
+  console.log(`Seeded ${deals.length} official student deals.`);
 }
 
 main()
-  .catch(err => { console.error(err); process.exit(1); })
+  .catch(err => { console.error(err); process.exitCode = 1; })
   .finally(() => prisma.$disconnect());
