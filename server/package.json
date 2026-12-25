@@ -8,7 +8,7 @@
     "dev": "nodemon src/index.js",
     "start": "node src/index.js",
     "postinstall": "prisma generate",
-    "vercel-build": "prisma generate && prisma db push --skip-generate && node prisma/seed.js && node prisma/seed-benefits.js",
+    "vercel-build": "prisma generate && DATABASE_URL=${DATABASE_URL_UNPOOLED:-$DATABASE_URL} prisma db push --skip-generate && node prisma/seed.js && node prisma/seed-benefits.js",
     "db:push": "prisma db push",
     "db:seed": "node prisma/seed.js && node prisma/seed-benefits.js"
   },
