@@ -3,7 +3,7 @@
 1. **Server:** at vercel.com (sign in with GitHub) choose Add New > Project, import `stackd-extension`, set **Root Directory** to `server`.
 2. Add these environment variables:
    - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`: from Google Cloud
-   - `JWT_SECRET`: a new long random string
+   - `JWT_SECRET`: optional, a long random string
    - `ANTHROPIC_API_KEY`: optional; AI buttons fail politely without it
 3. **Database:** press Deploy (the first build fails without a database). Then open the project's Storage tab, add **Neon** on the free plan and connect it to the project. This sets `DATABASE_URL` for you.
 4. Redeploy. Copy the address, add it as `API_URL`, then redeploy once more.

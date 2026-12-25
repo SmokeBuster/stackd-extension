@@ -1,5 +1,6 @@
 require('dotenv').config();
 
+const crypto   = require('crypto');
 const express  = require('express');
 const cors     = require('cors');
 const passport = require('passport');
@@ -11,6 +12,11 @@ const { askJson } = require('./ai');
 // Vercel provides its production domain, so API_URL only needs setting elsewhere.
 const vercelUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
 const API_URL = (process.env.API_URL || vercelUrl || 'http://localhost:3001').replace(/\/$/, '');
+// Signs login tokens. Without JWT_SECRET, derive a key from the private database address.
+const JWT_SECRET = process.env.JWT_SECRET
+  || crypto.createHmac('sha256', process.env.DATABASE_URL || process.env.DATABASE_URL_UNPOOLED || crypto.randomBytes(32))
+    .update('stackd-jwt').digest('hex');
+
 const AI_DAILY_LIMIT = 15;
 const WEEK = 7 * 24 * 60 * 60 * 1000;
 
@@ -36,7 +42,7 @@ const route = fn => (req, res, next) => fn(req, res, next).catch(next);
 function requireAuth(req, res, next) {
   const header = req.headers.authorization || '';
   try {
-    req.userId = jwt.verify(header.replace(/^Bearer /, ''), process.env.JWT_SECRET).userId;
+    req.userId = jwt.verify(header.replace(/^Bearer /, ''), JWT_SECRET).userId;
     next();
   } catch {
     res.status(401).json({ error: 'Please sign in again.' });
@@ -74,11 +80,13 @@ if (process.env.GOOGLE_CLIENT_ID) {
   ));
 }
 
+app.use('/auth/google', (_req, res, next) => (process.env.GOOGLE_CLIENT_ID ? next()
+  : res.status(503).send('Sign-in is not set up yet.')));
 app.get('/auth/google', passport.authenticate('google', { scope: ['profile', 'email'], session: false }));
 app.get('/auth/google/callback',
   passport.authenticate('google', { session: false, failureRedirect: '/auth/failure' }),
   (req, res) => {
-    const token = jwt.sign({ userId: req.user.id }, process.env.JWT_SECRET, { expiresIn: '30d' });
+    const token = jwt.sign({ userId: req.user.id }, JWT_SECRET, { expiresIn: '30d' });
     res.redirect(`/auth/success?token=${token}`);
   });
 app.get('/auth/success', (_req, res) => res.send('<p style="font-family:sans-serif">Signed in to Stackd. You can close this tab.</p>'));
